@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devdock: every port, every secret, one menu bar</title>
+  <meta name="description" content="Devdock is a macOS menu bar app for developers: see and stop every local server, give it a stable name.localhost URL, and keep .env secrets encrypted with Touch ID.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+  <meta property="og:title" content="Devdock">
+  <meta property="og:description" content="Every port. Every secret. One menu bar.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+  <script src="/script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" aria-label="Devdock home">
+        <img src="/favicon.svg" alt="" width="26" height="26">
+        <span>Devdock</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#ports">Ports</a>
+        <a href="#vault">Vault</a>
+        <a href="#demo">Demo</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/vishnu-vikas-5/devdock">GitHub</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Light / dark">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1.5 12h3M19.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">A menu bar app for macOS developers</p>
+          <h1>Every port.<br>Every secret.<br><span class="accent">One menu bar.</span></h1>
+          <p class="lede">See every local server at a glance, give it a URL that never changes, and keep your <code>.env</code> files encrypted, switchable and out of git.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/vishnu-vikas-5/devdock/releases/latest">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1ZM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5Z"/></svg>
+              Download for Mac
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/vishnu-vikas-5/devdock">View source</a>
+          </div>
+          <p class="fine">Free and open source. macOS 13 Ventura or later. Apple silicon and Intel.</p>
+        </div>
+
+        <!-- Menu bar mock -->
+        <div class="mock-wrap" aria-label="Devdock menu preview">
+          <div class="menubar" aria-hidden="true">
+            <span class="mb-apple"></span>
+            <span class="mb-spacer"></span>
+            <span class="mb-icon"><img src="/favicon.svg" alt="" width="16" height="16"></span>
+            <span class="mb-clock">9:41</span>
+          </div>
+          <div class="panel" role="img" aria-label="The Devdock menu listing four local servers: api on port 3001, web on 5173, postgres on 5432 and a Next.js docs site on 3000.">
+            <div class="panel-head">
+              <strong>Devdock</strong>
+              <div class="seg"><span class="on">Ports</span><span>Vault</span></div>
+            </div>
+            <ul class="rows">
+              <li>
+                <span class="port">3001</span>
+                <span class="who"><b>api<i>.localhost</i></b><small>node · PID 51234 · up 2h 14m · ~/code/api</small></span>
+                <span class="acts"><i class="a-open"></i><i class="a-copy"></i><i class="a-kill"></i></span>
+              </li>
+              <li>
+                <span class="port">5173</span>
+                <span class="who"><b>web<i>.localhost</i></b><small>node · PID 51302 · up 41m · ~/code/web</small></span>
+                <span class="acts"><i class="a-open"></i><i class="a-copy"></i><i class="a-kill"></i></span>
+              </li>
+              <li>
+                <span class="port">3000</span>
+                <span class="who"><b>docs</b><small>next-server · PID 60110 · up 6m · ~/code/docs</small></span>
+                <span class="acts"><i class="a-open"></i><i class="a-copy"></i><i class="a-kill"></i></span>
+              </li>
+              <li>
+                <span class="port">5432</span>
+                <span class="who"><b>postgres</b><small>postgres · PID 601 · up 3d 4h · /opt/homebrew/var</small></span>
+                <span class="acts"><i class="a-open"></i><i class="a-copy"></i><i class="a-kill"></i></span>
+              </li>
+            </ul>
+            <div class="panel-foot"><span class="dot"></span> Proxy on <span class="grow"></span> Preferences… &nbsp; Quit</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ports -->
+    <section id="ports" class="feature">
+      <div class="wrap">
+        <div class="feature-head">
+          <p class="eyebrow">Ports</p>
+          <h2>Your localhost, finally readable.</h2>
+          <p class="lede">Devdock lists every process listening on a TCP port and refreshes every two seconds, so "what's on 3000?" takes a glance instead of a terminal.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <h3>Everything that's listening</h3>
+            <p>Port, process, PID, working directory and uptime for each server, labelled with the project name from its <code>package.json</code> or folder.</p>
+          </article>
+          <article class="card">
+            <h3>Stop it safely</h3>
+            <p>One click, one confirmation. Devdock sends <code>SIGTERM</code>, waits three seconds, and only then sends <code>SIGKILL</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Names that don't move</h3>
+            <p>Call your API <code>api</code> and open <code>http://api.localhost</code>. A built-in proxy follows the project to whatever port it starts on next.</p>
+          </article>
+          <article class="card">
+            <h3>Open or copy in a click</h3>
+            <p>Open any server in your browser or copy its URL for a teammate's Postman, a webhook or a <code>curl</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vault -->
+    <section id="vault" class="feature alt">
+      <div class="wrap">
+        <div class="feature-head">
+          <p class="eyebrow">Vault</p>
+          <h2>Secrets that stay secret.</h2>
+          <p class="lede">Keep dev, staging and prod values for every project in one encrypted vault, and switch your <code>.env</code> in one click.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <h3>Encrypted at rest</h3>
+            <p>Each value is sealed with AES-256-GCM. The key lives in your macOS Keychain, never in a file next to the data.</p>
+          </article>
+          <article class="card">
+            <h3>Masked until you ask</h3>
+            <p>Values show as dots. Revealing or exporting one asks for Touch ID or your password first.</p>
+          </article>
+          <article class="card">
+            <h3>Profiles and diffs</h3>
+            <p>Import an existing <code>.env</code>, see which keys differ between staging and prod, and export back to a file when you need to.</p>
+          </article>
+          <article class="card">
+            <h3>Git guard</h3>
+            <p>The menu bar icon turns red if a <code>.env</code> is committed, staged or missing from <code>.gitignore</code>. A pre-commit hook blocks AWS keys and other secrets before they leave your laptop.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo -->
+    <section id="demo" class="demo">
+      <div class="wrap">
+        <div class="feature-head">
+          <p class="eyebrow">Demo</p>
+          <h2>Thirty seconds with Devdock.</h2>
+        </div>
+        <div class="demo-grid">
+          <ol class="steps" role="tablist" aria-label="Demo steps">
+            <li><button type="button" role="tab" aria-selected="true" aria-controls="demo-term" data-step="0">Name a server</button></li>
+            <li><button type="button" role="tab" aria-selected="false" aria-controls="demo-term" data-step="1">Restart it on a new port</button></li>
+            <li><button type="button" role="tab" aria-selected="false" aria-controls="demo-term" data-step="2">Switch to staging</button></li>
+            <li><button type="button" role="tab" aria-selected="false" aria-controls="demo-term" data-step="3">Try to commit a key</button></li>
+          </ol>
+          <div class="terminal" id="demo-term" role="tabpanel" aria-live="polite">
+            <div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><em>zsh</em></div>
+            <pre class="term-body"><code data-demo="0"><span class="c"># In Devdock: tag port 3001 as "api"</span>
+<span class="p">$</span> curl http://api.localhost/health
+{"status":"ok","port":3001}</code><code data-demo="1" hidden><span class="c"># Restart the API; it comes back on 3002</span>
+<span class="p">$</span> PORT=3002 npm run dev
+<span class="p">$</span> curl http://api.localhost/health
+{"status":"ok","port":3002}   <span class="c"># same URL, new port</span></code><code data-demo="2" hidden><span class="c"># In Devdock: Vault → api → staging → Switch</span>
+<span class="p">$</span> head -2 .env
+# Managed by Devdock (profile: staging). Edits here are
+DATABASE_URL=postgres://staging-db.internal/api</code><code data-demo="3" hidden><span class="p">$</span> git commit -am "add config"
+Devdock blocked this commit:
+  config/aws.ts:4 looks like a secret (AWS access key ID).
+
+Move secrets into your .env (Devdock's Vault can manage it), or add
+"devdock:allow" to a line that is safe. Skip once with --no-verify.</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="privacy">
+      <div class="wrap privacy-inner">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        <div>
+          <h2>Secrets never leave your Mac.</h2>
+          <p>Devdock has no account, no server and no analytics. Your vault is encrypted on disk with a key held in your Keychain, values are never written to logs, and the proxy only listens on your Mac's loopback address. The only network traffic is the requests you make to your own local servers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="faq">
+      <div class="wrap narrow">
+        <h2>Questions</h2>
+        <details>
+          <summary>Why <code>.localhost</code> and not <code>.local</code>?</summary>
+          <p>The <code>.localhost</code> domain is reserved for your own machine, and Chrome, Edge, Firefox and Arc send every <code>*.localhost</code> name to 127.0.0.1 without any DNS setup. <code>.local</code> is used by Bonjour to find other devices on your network, so it's slow, can clash with real devices and needs extra software to point at your Mac.</p>
+        </details>
+        <details>
+          <summary>Do I need to edit <code>/etc/hosts</code> or install a DNS server?</summary>
+          <p>No, not for browsers that resolve <code>.localhost</code> themselves. Devdock's proxy listens on port 80 of your loopback address and routes by name. If port 80 is taken, choose another port in Preferences and use URLs like <code>http://api.localhost:8080</code>.</p>
+        </details>
+        <details>
+          <summary>Does it work with Vite, Next.js, Rails or Django?</summary>
+          <p>Yes. The proxy passes the connection through untouched, including WebSockets for hot reload. Some dev servers check the Host header; allow <code>.localhost</code> in their config if they reject it.</p>
+        </details>
+        <details>
+          <summary>Where are my secrets stored?</summary>
+          <p>In <code>~/Library/Application Support/Devdock/vault.json</code>, with each value encrypted using AES-256-GCM. The key is in your login Keychain, readable only while your Mac is unlocked and never synced to iCloud. Plain values are only written to your project's own <code>.env</code> when you switch profiles, or to a file you export.</p>
+        </details>
+        <details>
+          <summary>Can Devdock stop any process?</summary>
+          <p>It can stop processes that you own. Servers started by root or another user are shown when macOS allows it, but Devdock won't be permitted to stop them.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes. Devdock is open source on GitHub, and you can build it yourself in Xcode.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final">
+      <div class="wrap">
+        <h2>Tidy up your localhost.</h2>
+        <a class="btn btn-primary" href="https://github.com/vishnu-vikas-5/devdock/releases/latest">Download for Mac</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Devdock</span>
+      <span class="muted">Every port. Every secret. One menu bar.</span>
+      <a href="https://github.com/vishnu-vikas-5/devdock">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
