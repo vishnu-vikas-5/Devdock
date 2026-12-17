@@ -1,0 +1,50 @@
+# XcodeGen spec for the Devdock app bundle.
+#   brew install xcodegen
+#   cd app && xcodegen generate && open Devdock.xcodeproj
+name: Devdock
+options:
+  bundleIdPrefix: dev.devdock
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+packages:
+  DevdockPackage:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+targets:
+  Devdock:
+    type: application
+    platform: macOS
+    sources:
+      - path: DevdockApp
+    dependencies:
+      - package: DevdockPackage
+        product: DevdockCore
+      - package: DevdockPackage
+        product: DevdockProxy
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: Devdock
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: "Devdock"
+        NSFaceIDUsageDescription: "Devdock uses Touch ID to reveal secret values."
+    entitlements:
+      path: Config/Devdock.entitlements
+      properties:
+        # Devdock runs lsof, ps and git and reads project folders, so it
+        # cannot run inside the App Sandbox. Distribute outside the App Store.
+        com.apple.security.app-sandbox: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.devdock.Devdock
+        PRODUCT_NAME: Devdock
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        COMBINE_HIDPI_IMAGES: YES
