@@ -1,9 +1,10 @@
 # Devdock for macOS
 
-A menu bar app with two tabs:
+A menu bar app with three tabs:
 
 - **Ports**: every process listening on a TCP port, refreshed every 2 seconds, with its project name, PID, working directory and uptime. Stop it, open it in the browser, copy its URL, or give it a stable name such as `http://api.localhost`.
 - **Vault**: per-project `.env` profiles (dev, staging, prod, or your own), encrypted at rest. Switching a profile writes its values to the project's `.env`. Values stay masked until you reveal them with Touch ID or your password. The menu bar icon turns into a red shield when a linked project's `.env` is committed, staged or not in `.gitignore`.
+- **Databases**: every local SQLite database in your project folders, grouped by folder. Open one to browse its tables and views, filter and sort rows, run read-only SQL, and edit, add or delete rows after Devdock backs up the file.
 
 Requires macOS 13 Ventura or later.
 
@@ -32,9 +33,9 @@ To make a release build for GitHub Releases: **Product > Archive**, then **Distr
 
 | Path | What's in it |
 | --- | --- |
-| `Sources/DevdockCore` | lsof/ps parsing, project names, stopping processes, settings, the encrypted vault, dotenv parsing, git checks and the pre-commit hook. No UI. |
+| `Sources/DevdockCore` | lsof/ps parsing, project names, stopping processes, settings, the encrypted vault, dotenv parsing, git checks and the pre-commit hook, and the SQLite scanner, reader, writer and backups. No UI. |
 | `Sources/DevdockProxy` | The SwiftNIO reverse proxy for `*.localhost`. |
-| `DevdockApp` | SwiftUI app: `MenuBarExtra`, Ports and Vault tabs, Preferences, Keychain, Touch ID, launch at login. |
+| `DevdockApp` | SwiftUI app: `MenuBarExtra`, Ports, Vault and Databases tabs, the database window, Preferences, Keychain, Touch ID, launch at login. |
 | `Tests/DevdockCoreTests` | Unit tests for the core and the proxy's host routing. |
 | `project.yml` | XcodeGen spec: bundle ID, `LSUIElement`, entitlements, Info.plist keys. |
 
@@ -47,6 +48,7 @@ To make a release build for GitHub Releases: **Product > Archive**, then **Distr
 | **Touch ID / password** | `LocalAuthentication` with `.deviceOwnerAuthentication` before revealing or exporting values. Touch ID when available, otherwise your login password. One success is trusted for 60 seconds, and closing the menu ends that. |
 | **Login item** | Uses `SMAppService.mainApp`. macOS may ask you to approve it in System Settings > General > Login Items. |
 | **Loopback network listener** | The proxy listens on `127.0.0.1` and `::1` only, so it is not reachable from other machines and the macOS firewall doesn't prompt. |
+| **Files and Folders** | The Databases tab reads the folders it searches. If one is inside Desktop, Documents, Downloads or iCloud Drive, macOS asks once whether Devdock may access it. SQLite comes from macOS (`libsqlite3`), so there's nothing extra to install. |
 | **Other users' processes** | `lsof` run as you lists your own processes. Ports opened by root or other users (for example a Homebrew service run as root) may not appear, and Devdock can't stop them. |
 
 Files:
@@ -55,9 +57,10 @@ Files:
 ~/Library/Application Support/Devdock/
     settings.json   preferences and port names (plain JSON, nothing secret)
     vault.json      projects, profiles and variable names; every value is AES-GCM encrypted
+    Backups/        copies of databases made before the Databases tab edits them
 ```
 
-Both files are written with owner-only permissions (0600).
+Both files and every backup are written with owner-only permissions (0600); the folders are 0700.
 
 ## Ports
 
@@ -108,6 +111,44 @@ browser ──http://api.localhost──▶ 127.0.0.1:80 (Devdock proxy, SwiftNI
 **Port 80.** Since macOS 10.14 (Mojave) normal apps may listen on ports below 1024, so Devdock needs no root or helper for port 80. If another program already uses port 80, the footer shows "Proxy error"; pick another port such as 8080 in Preferences and the URLs become `http://api.localhost:8080`.
 
 **Host header.** The dev server sees `Host: api.localhost`. Vite 6 and later accept `.localhost` names by default. If a dev server rejects the host, allow it: for example `server.allowedHosts: ['.localhost']` in Vite 5 or `allowedHosts: 'all'` in webpack-dev-server.
+
+## Databases
+
+The Databases tab lists the SQLite databases in your projects, grouped by folder. **Open** (or a double-click) shows one in its own window.
+
+### Where Devdock looks
+
+- your Vault projects,
+- the working folder of every listening server in the Ports tab (only inside your home folder, and never the home folder itself),
+- any folder you add with the folder button in the tab or in **Preferences > Databases**.
+
+A file counts when its extension is `.sqlite`, `.sqlite3`, `.db`, `.db3`, `.s3db`, `.sl3` or `.sqlitedb` **and** it starts with the SQLite header (`SQLite format 3`), so other `.db` files are skipped. The search doesn't enter `node_modules`, `.git`, `.venv`/`venv`, `build`, `dist`, `target`, `.next`, `DerivedData`, `Pods`, `vendor`, caches or `Library`, doesn't follow symlinks or open app bundles, and goes at most 8 folders deep with a cap of 100,000 entries per folder (a notice says when a folder hit the cap). It runs when you open the tab or press refresh, not on a timer. A **WAL** badge means the database uses write-ahead logging; Devdock reads it through SQLite, so changes still in the `-wal` file are included.
+
+This works for Prisma's `dev.db`, Django's `db.sqlite3`, Rails' `storage/*.sqlite3`, Laravel's `database.sqlite`, Drizzle, Wrangler's local D1 state (`.wrangler/state`), and anything else in your projects that uses SQLite. App data under `~/Library` is skipped on purpose.
+
+### Browsing
+
+The window shows tables and views in a sidebar, and the rows of the selected one 100 at a time. Click a column header to sort (ascending, descending, off), type in the filter box and press Return to keep rows where any column contains the text, and click a cell to see its full value below the grid. Blobs show their size, never their bytes. The **SQL** tab runs one read-only statement at a time (`SELECT`, `EXPLAIN`, read-only `PRAGMA`s) and shows up to 1,000 rows. Statements that would write are refused before they run (`sqlite3_stmt_readonly`).
+
+### Editing safely
+
+A database always opens **read-only** (`SQLITE_OPEN_READONLY` plus `PRAGMA query_only`). To change data:
+
+1. Press **Enable Editing…**. Devdock tells you if a process has the file open (`lsof`), for example your dev server, and asks you to confirm.
+2. It copies the whole database to `~/Library/Application Support/Devdock/Backups/<name>-<path hash>-<time>.sqlite` with SQLite's online backup API, which includes changes still in a WAL file. The newest 5 copies of each database are kept. **Show Backup** reveals the copy in Finder.
+3. It reopens the file read-write. Now you can double-click a cell (or use **Edit…** under the grid) to change it, set it to NULL, **Add Row…** (empty fields get the column's default) or tick rows and **Delete** them (after a confirmation).
+
+Every change runs in its own `BEGIN IMMEDIATE` transaction and is committed only if it changed exactly the rows it targeted. If a row was changed or deleted by someone else since the page loaded, nothing is written and you're asked to reload. Rows are found by `rowid`, or by primary key for `WITHOUT ROWID` tables; views and tables with neither stay read-only, and generated columns can't be edited. Text typed into an `INTEGER`, `REAL` or `NUMERIC` column is stored as a number by SQLite's type affinity, as if you'd typed it in SQL. Devdock never creates a database file, opens schemas with `trusted_schema = OFF`, and waits up to 2 seconds for a lock before telling you the database is busy.
+
+If a program keeps data in memory (some ORMs cache, and many apps hold a write lock while running), stop it before editing so it doesn't overwrite your changes.
+
+**No data in logs.** Cell values live in a `SQLiteValue` type whose `description`, `debugDescription` and mirror show only the storage class (`<TEXT>`), and logs name the file and table only (the file and table names are marked private in `os.Logger`).
+
+### Not covered yet
+
+- Database **servers** (PostgreSQL, MySQL, Redis, MongoDB). They already show up in the Ports tab; a connection browser for them could come next, reusing the grid.
+- Other embedded formats: DuckDB, LevelDB/RocksDB folders, Realm, encrypted SQLCipher files (they fail the header check and aren't listed).
+- Editing blobs as bytes (you can replace a blob with text or NULL), and schema changes (adding columns or tables).
 
 ## Vault
 
