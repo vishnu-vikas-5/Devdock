@@ -20,7 +20,7 @@ struct DataGridView: View {
     /// Row ids for the tick boxes; nil hides them.
     var rowIDs: [Int]? = nil
     @Binding var selectedRows: Set<Int>
-    var sort: SortOrder? = nil
+    var sort: ColumnSort? = nil
     var onSort: ((String) -> Void)? = nil
     @Binding var selectedCell: CellRef?
     var onDoubleClick: ((CellRef) -> Void)? = nil

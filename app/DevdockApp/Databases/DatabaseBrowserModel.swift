@@ -32,7 +32,7 @@ final class DatabaseBrowserModel: ObservableObject {
     @Published private(set) var offset = 0
     @Published var filter = ""
     @Published private(set) var appliedFilter = ""
-    @Published private(set) var sort: SortOrder?
+    @Published private(set) var sort: ColumnSort?
     /// `DatabaseRow.id`s of rows ticked for deletion.
     @Published var selectedRows: Set<Int> = []
 
@@ -145,9 +145,9 @@ final class DatabaseBrowserModel: ObservableObject {
     /// Ascending, then descending, then back to the table's natural order.
     func toggleSort(_ column: String) {
         if let sort, sort.column == column {
-            self.sort = sort.ascending ? SortOrder(column: column, ascending: false) : nil
+            self.sort = sort.ascending ? ColumnSort(column: column, ascending: false) : nil
         } else {
-            sort = SortOrder(column: column, ascending: true)
+            sort = ColumnSort(column: column, ascending: true)
         }
         offset = 0
         loadPage()

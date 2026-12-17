@@ -119,7 +119,7 @@ public struct DatabaseRow: Identifiable, Sendable {
     public let values: [SQLiteValue]
 }
 
-public struct SortOrder: Hashable, Sendable {
+public struct ColumnSort: Hashable, Sendable {
     public var column: String
     public var ascending: Bool
     public init(column: String, ascending: Bool) {
@@ -234,7 +234,7 @@ public final class SQLiteDatabase: @unchecked Sendable {
     ///   - filter: rows where any column's text contains this (case-insensitive for ASCII).
     ///   - sort: column to order by; without it, rows come in rowid / primary key order.
     public func page(of table: DatabaseTable, offset: Int, limit: Int,
-                     filter: String? = nil, sort: SortOrder? = nil) throws -> TablePage {
+                     filter: String? = nil, sort: ColumnSort? = nil) throws -> TablePage {
         try lock.locked {
             let db = try connection()
             let info = try tableInfo(table)

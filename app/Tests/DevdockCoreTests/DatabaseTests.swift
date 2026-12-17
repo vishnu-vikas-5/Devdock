@@ -120,7 +120,7 @@ final class DatabaseTests: XCTestCase {
         XCTAssertEqual(try db.page(of: users, offset: 0, limit: 10, filter: "_").totalRows, 1)
         XCTAssertEqual(try db.page(of: users, offset: 0, limit: 10, filter: "%").totalRows, 1)
 
-        let sorted = try db.page(of: users, offset: 0, limit: 10, sort: SortOrder(column: "age", ascending: false))
+        let sorted = try db.page(of: users, offset: 0, limit: 10, sort: ColumnSort(column: "age", ascending: false))
         XCTAssertEqual(sorted.rows.map(\.key), [.rowid(3), .rowid(1), .rowid(2)])
 
         let kv = try db.page(of: DatabaseTable(name: "kv", kind: .table), offset: 0, limit: 10)
