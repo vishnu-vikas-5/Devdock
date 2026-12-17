@@ -214,10 +214,14 @@ final class DatabaseTests: XCTestCase {
     }
 
     func testOpensClosedWALDatabaseReadOnly() throws {
-        // Once the last connection closes, SQLite removes the -wal and -shm
-        // files but the database stays in WAL mode.
+        // A WAL database that nobody has open, as after a clean shutdown or a
+        // fresh checkout: the file stays in WAL mode, with no -wal or -shm.
+        // (macOS's SQLite may keep those files after closing, so remove them;
+        // the last close has already checkpointed everything.)
         let url = try makeDatabase("closed-wal.db", "PRAGMA journal_mode=WAL; CREATE TABLE t(x); INSERT INTO t VALUES (7);")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path + "-shm"))
+        for suffix in ["-wal", "-shm"] {
+            try? FileManager.default.removeItem(atPath: url.path + suffix)
+        }
         let db = try SQLiteDatabase(url: url, readOnly: true)
         XCTAssertEqual(try db.query("SELECT x FROM t").rows.first?.first, .integer(7))
         XCTAssertThrowsError(try db.query("INSERT INTO t VALUES (8)"))
