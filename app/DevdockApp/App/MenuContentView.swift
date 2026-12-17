@@ -14,6 +14,7 @@ struct MenuContentView: View {
                 switch model.selectedTab {
                 case .ports: PortsView()
                 case .vault: VaultView()
+                case .databases: DatabasesView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -43,7 +44,7 @@ struct MenuContentView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 180)
+            .frame(width: 270)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

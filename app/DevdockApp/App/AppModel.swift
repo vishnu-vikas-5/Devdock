@@ -3,7 +3,7 @@ import Combine
 import DevdockCore
 import DevdockProxy
 
-/// Owns the app's state: settings, the Ports and Vault models and the proxy.
+/// Owns the app's state: settings, the Ports, Vault and Databases models and the proxy.
 @MainActor
 final class AppModel: ObservableObject {
     @Published var settings: AppSettings {
@@ -16,6 +16,7 @@ final class AppModel: ObservableObject {
     enum Tab: String, CaseIterable, Identifiable {
         case ports = "Ports"
         case vault = "Vault"
+        case databases = "Databases"
         var id: String { rawValue }
     }
 
@@ -29,6 +30,7 @@ final class AppModel: ObservableObject {
     let routeTable = RouteTable()
     let ports: PortsModel
     let vault: VaultModel
+    let databases: DatabasesModel
     let authenticator = Authenticator()
 
     private let proxy: LocalhostProxy
@@ -42,6 +44,7 @@ final class AppModel: ObservableObject {
         proxy = LocalhostProxy(routes: routeTable)
         ports = PortsModel(refreshInterval: loaded.refreshInterval)
         vault = VaultModel(store: VaultStore(keyProvider: KeychainKeyProvider()))
+        databases = DatabasesModel()
 
         ports.onScan = { [weak self] entries in
             self?.updateRoutes(entries: entries)
@@ -49,6 +52,15 @@ final class AppModel: ObservableObject {
         // Re-publish child changes so the menu bar label updates.
         vault.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        // Re-scan for databases when a Vault project is linked or removed.
+        vault.$projects
+            .map { $0.map(\.path) }
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] _ in
+                Task { @MainActor in self?.rescanDatabasesIfShown() }
+            }
             .store(in: &cancellables)
 
         ports.start()
@@ -116,6 +128,38 @@ final class AppModel: ObservableObject {
             }
         }
         if changed { settings.portNames = names }
+    }
+
+    // MARK: Databases
+
+    /// Folders the Databases tab searches: ones you added, Vault projects,
+    /// and the working directories of listening servers (inside your home folder).
+    func databaseSearchRoots() -> [String] {
+        DatabaseScanner.searchRoots(
+            userFolders: settings.databaseFolders,
+            projectFolders: vault.projects.map(\.path) + ports.entries.compactMap(\.workingDirectory))
+    }
+
+    func rescanDatabases() {
+        databases.scan(roots: databaseSearchRoots())
+    }
+
+    private func rescanDatabasesIfShown() {
+        if selectedTab == .databases { rescanDatabases() }
+    }
+
+    func addDatabaseFolder() {
+        guard let url = Panels.chooseFolder(message: "Choose a folder to search for SQLite databases") else { return }
+        let path = url.standardizedFileURL.path
+        if !settings.databaseFolders.contains(path) {
+            settings.databaseFolders.append(path)
+        }
+        rescanDatabases()
+    }
+
+    func removeDatabaseFolder(_ path: String) {
+        settings.databaseFolders.removeAll { $0 == path }
+        rescanDatabases()
     }
 
     // MARK: Settings side effects

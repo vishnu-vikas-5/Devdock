@@ -11,6 +11,7 @@ struct DevdockApp: App {
                 .environmentObject(model)
                 .environmentObject(model.ports)
                 .environmentObject(model.vault)
+                .environmentObject(model.databases)
                 .environmentObject(model.authenticator)
         } label: {
             Image(nsImage: MenuBarIcon.image(warning: model.hasGitWarnings))
