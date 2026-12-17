@@ -16,6 +16,14 @@
     });
   }
 
+  // Open an FAQ answer when a link points at it, such as #first-open.
+  function openFromHash() {
+    var target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target && target.tagName === "DETAILS") target.open = true;
+  }
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
+
   // Demo: step buttons switch the terminal; it also advances on its own
   // until someone clicks.
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".steps button"));

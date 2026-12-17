@@ -55,7 +55,7 @@
             </a>
             <a class="btn btn-ghost" href="https://github.com/vishnu-vikas-5/devdock">View source</a>
           </div>
-          <p class="fine">Free and open source. macOS 13 Ventura or later. Apple silicon and Intel.</p>
+          <p class="fine">Free and open source. macOS 13 Ventura or later. Apple silicon and Intel. Not notarized yet, so <a href="#first-open">open it this way</a> the first time.</p>
         </div>
 
         <!-- Menu bar mock -->
@@ -263,6 +263,10 @@ Move secrets into your .env (Devdock's Vault can manage it), or add
         <details>
           <summary>Can Devdock stop any process?</summary>
           <p>It can stop processes that you own. Servers started by root or another user are shown when macOS allows it, but Devdock won't be permitted to stop them.</p>
+        </details>
+        <details id="first-open">
+          <summary>macOS says it can't verify Devdock. What do I do?</summary>
+          <p>Devdock isn't signed with an Apple Developer ID yet, so macOS asks once before the first launch. On macOS 15 Sequoia or later, open Devdock, close the message, then go to System Settings &gt; Privacy &amp; Security and click Open Anyway. On macOS 13 or 14, right-click Devdock.app in Finder, choose Open, then click Open. You only need to do this once.</p>
         </details>
         <details>
           <summary>Is it free?</summary>
