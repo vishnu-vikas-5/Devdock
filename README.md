@@ -12,7 +12,7 @@ Devdock is a macOS menu bar app for developers:
 
 ## Install
 
-1. Download the zip from the [latest release](https://github.com/vishnu-vikas-5/devdock/releases/latest), unzip it and drag **Devdock.app** to Applications.
+1. [Download Devdock-macOS.zip](https://github.com/vishnu-vikas-5/devdock/releases/latest/download/Devdock-macOS.zip) (always the newest version; release notes are on the [releases page](https://github.com/vishnu-vikas-5/devdock/releases/latest)), unzip it and drag **Devdock.app** to Applications.
 2. Open it once. The build isn't notarized by Apple yet, so macOS stops the first launch:
    - **macOS 15 Sequoia or later:** close the message, go to **System Settings > Privacy & Security** and click **Open Anyway**.
    - **macOS 13 Ventura or 14 Sonoma:** right-click **Devdock.app** in Finder, choose **Open**, then click **Open**.
