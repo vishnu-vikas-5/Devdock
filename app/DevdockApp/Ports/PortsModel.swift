@@ -13,7 +13,7 @@ final class PortsModel: ObservableObject {
         didSet { restartTimer() }
     }
     /// Called on the main actor after every successful scan.
-    var onScan: (([PortEntry]) -> Void)?
+    var onScan: (@MainActor ([PortEntry]) -> Void)?
 
     private let scanner = PortScanner()
     private var timer: Timer?

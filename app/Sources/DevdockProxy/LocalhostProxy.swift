@@ -195,7 +195,8 @@ final class RoutingHandler: ChannelInboundHandler, RemovableChannelHandler {
         do {
             // Same event loop for both channels, so sync operations are safe.
             try backend.pipeline.syncOperations.addHandler(backendSide)
-            try context.pipeline.syncOperations.addHandler(clientSide, position: .after(self))
+            // Added last, i.e. after this handler, which removes itself below.
+            try context.pipeline.syncOperations.addHandler(clientSide)
         } catch {
             backend.close(promise: nil)
             context.close(promise: nil)
@@ -204,7 +205,7 @@ final class RoutingHandler: ChannelInboundHandler, RemovableChannelHandler {
         var head = backend.allocator.buffer(capacity: buffered.count)
         head.writeBytes(buffered)
         buffered = []
-        backend.writeAndFlush(NIOAny(head), promise: nil)
+        backend.writeAndFlush(head, promise: nil)
         state = .forwarding
         context.pipeline.removeHandler(self, promise: nil)
     }
