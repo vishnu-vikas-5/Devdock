@@ -2,6 +2,8 @@
 
 **Every port. Every secret. One menu bar.**
 
+Website: https://devdock-sage.vercel.app
+
 Devdock is a macOS menu bar app for developers:
 
 - **Ports**: every process listening on a TCP port, with its project, PID, working directory and uptime. Kill it, open it, copy its URL, or give it a stable name like `http://api.localhost`.
@@ -10,6 +12,6 @@ Devdock is a macOS menu bar app for developers:
 | Folder | What it is |
 | --- | --- |
 | [`app/`](app/) | The macOS app (Swift, SwiftUI, SwiftNIO). See [`app/README.md`](app/README.md) for build steps. |
-| [`web/`](web/) | The landing page (static HTML, deployed on Vercel). |
+| [`web/`](web/) | The landing page (static HTML, deployed on Vercel with root directory `web`). |
 
 Secrets never leave your Mac.
