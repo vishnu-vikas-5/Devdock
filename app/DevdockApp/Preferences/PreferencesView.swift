@@ -9,6 +9,7 @@ struct PreferencesView: View {
         TabView {
             general.tabItem { Label("General", systemImage: "gearshape") }
             proxy.tabItem { Label("Proxy", systemImage: "network") }
+            databases.tabItem { Label("Databases", systemImage: "cylinder.split.1x2") }
         }
         .frame(width: 480, height: 360)
         .onAppear { proxyPortText = String(model.settings.proxyPort) }
@@ -81,6 +82,39 @@ struct PreferencesView: View {
                         .help(name.projectPath ?? "Follows port \(name.lastKnownPort)")
                     }
                 }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var databases: some View {
+        Form {
+            Section("Also search these folders") {
+                if model.settings.databaseFolders.isEmpty {
+                    Text("None yet. Devdock already searches your Vault projects and the folders of running servers.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(model.settings.databaseFolders, id: \.self) { path in
+                        HStack {
+                            Text((path as NSString).abbreviatingWithTildeInPath)
+                                .lineLimit(1)
+                                .truncationMode(.head)
+                            Spacer()
+                            Button {
+                                model.removeDatabaseFolder(path)
+                            } label: {
+                                Image(systemName: "minus.circle")
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                }
+                Button("Add a Folder…") { model.addDatabaseFolder() }
+            }
+            Section {
+                Text("Databases open read-only. Before the first edit in a window, Devdock copies the file to ~/Library/Application Support/Devdock/Backups and keeps the newest 5 copies of each database.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
