@@ -114,16 +114,43 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           zip="${{ steps.package.outputs.zip }}"
+          # Same file under a name that never changes, so
+          # releases/latest/download/Devdock-macOS.zip always works.
+          stable="$(dirname "$zip")/Devdock-macOS.zip"
+          cp "$zip" "$stable"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$zip" "$zip.sha256" --clobber
+            gh release upload "$TAG" "$zip" "$zip.sha256" "$stable" --clobber
             # A release made on github.com with no description gets the
             # standard install notes.
             if [ -z "$(gh release view "$TAG" --json body --jq .body)" ]; then
               gh release edit "$TAG" --notes-file ../.github/release-notes.md
             fi
           else
-            gh release create "$TAG" "$zip" "$zip.sha256" \
+            gh release create "$TAG" "$zip" "$zip.sha256" "$stable" \
               --title "Devdock ${{ steps.version.outputs.version }}" \
               --notes-file ../.github/release-notes.md \
               --latest
           fi
+
+  # Releases published before Devdock-macOS.zip existed (v0.1.0) get a copy
+  # of their own zip under that name, so the website's Download link works.
+  stable-download:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Add Devdock-macOS.zip to the latest release if it's missing
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName 2>/dev/null) || { echo "No release yet."; exit 0; }
+          if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx 'Devdock-macOS.zip'; then
+            echo "$tag already has Devdock-macOS.zip."
+            exit 0
+          fi
+          mkdir dist
+          gh release download "$tag" --pattern 'Devdock-*-macOS.zip' --dir dist
+          versioned=$(ls dist/Devdock-*-macOS.zip | head -n 1)
+          cp "$versioned" dist/Devdock-macOS.zip
+          gh release upload "$tag" dist/Devdock-macOS.zip
+          echo "Added Devdock-macOS.zip to $tag (copy of $(basename "$versioned"))."
