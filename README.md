@@ -10,6 +10,18 @@ Devdock is a macOS menu bar app for developers:
 - **Vault**: encrypted `.env` profiles (dev, staging, prod) per project, with Touch ID to reveal values and git safety checks that keep secrets out of commits.
 - **Databases**: every local SQLite database in your projects, grouped by folder. Browse tables, run read-only SQL, and edit rows after an automatic backup.
 
+## Install
+
+1. Download the zip from the [latest release](https://github.com/vishnu-vikas-5/devdock/releases/latest), unzip it and drag **Devdock.app** to Applications.
+2. Open it once. The build isn't notarized by Apple yet, so macOS stops the first launch:
+   - **macOS 15 Sequoia or later:** close the message, go to **System Settings > Privacy & Security** and click **Open Anyway**.
+   - **macOS 13 Ventura or 14 Sonoma:** right-click **Devdock.app** in Finder, choose **Open**, then click **Open**.
+3. Devdock has no Dock icon. Look for it in the menu bar.
+
+Requires macOS 13 Ventura or later, on Apple silicon or Intel. To build it yourself, see [`app/README.md`](app/README.md).
+
+## Repository
+
 | Folder | What it is |
 | --- | --- |
 | [`app/`](app/) | The macOS app (Swift, SwiftUI, SwiftNIO). See [`app/README.md`](app/README.md) for build steps. |

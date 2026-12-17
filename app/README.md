@@ -27,7 +27,20 @@ Then in Xcode:
 
 To run the unit tests without the app: `cd app && swift test` (needs the Xcode command line tools and git).
 
-To make a release build for GitHub Releases: **Product > Archive**, then **Distribute App > Direct Distribution** (Developer ID, notarized), and attach the zipped `Devdock.app` to a release.
+### Releases
+
+GitHub Actions builds the app on every change to `app/` (`.github/workflows/macos.yml`): it runs `swift test`, generates the project and builds a universal (Apple silicon and Intel) Release `Devdock.app`. Each run keeps the zipped app as a downloadable artifact.
+
+To publish a release, push a version tag:
+
+```sh
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The workflow then creates the GitHub Release with `Devdock-<version>-macOS.zip` and its SHA-256 checksum attached, using `.github/release-notes.md` as the notes. The version in the app's About box comes from the tag.
+
+These builds are ad-hoc signed, not signed with a Developer ID or notarized, so macOS asks before the first launch (see the root README). To ship a notarized build instead, archive in Xcode with **Product > Archive**, then **Distribute App > Direct Distribution**, and attach that zip to the release.
 
 ### Project layout
 
