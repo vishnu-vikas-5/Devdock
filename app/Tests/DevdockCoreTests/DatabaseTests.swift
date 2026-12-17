@@ -213,6 +213,16 @@ final class DatabaseTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("missing.db").path))
     }
 
+    func testOpensClosedWALDatabaseReadOnly() throws {
+        // Once the last connection closes, SQLite removes the -wal and -shm
+        // files but the database stays in WAL mode.
+        let url = try makeDatabase("closed-wal.db", "PRAGMA journal_mode=WAL; CREATE TABLE t(x); INSERT INTO t VALUES (7);")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path + "-shm"))
+        let db = try SQLiteDatabase(url: url, readOnly: true)
+        XCTAssertEqual(try db.query("SELECT x FROM t").rows.first?.first, .integer(7))
+        XCTAssertThrowsError(try db.query("INSERT INTO t VALUES (8)"))
+    }
+
     // MARK: Backups
 
     func testBackupCopiesWALChangesAndPrunes() throws {

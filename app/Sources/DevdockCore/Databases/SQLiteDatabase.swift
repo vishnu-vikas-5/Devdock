@@ -172,13 +172,14 @@ public final class SQLiteDatabase: @unchecked Sendable {
         guard DatabaseScanner.hasSQLiteHeader(url) else {
             throw SQLiteError.notSQLite(url.lastPathComponent)
         }
-        var db: OpaquePointer?
-        let flags = (readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE) | SQLITE_OPEN_FULLMUTEX
-        let rc = sqlite3_open_v2(url.path, &db, flags, nil)
-        guard rc == SQLITE_OK, let db else {
-            let message = db.map { String(cString: sqlite3_errmsg($0)) } ?? "error \(rc)"
+        var db = try Self.open(url, readOnly: readOnly)
+        // A WAL database whose -shm file doesn't exist yet (nobody else has
+        // it open) can't be read by a read-only connection, because SQLite
+        // has to create that file first. Fall back to a read-write handle;
+        // `query_only` below still refuses every write.
+        if readOnly, Self.probe(db) == SQLITE_CANTOPEN {
             sqlite3_close_v2(db)
-            throw SQLiteError.open(message)
+            db = try Self.open(url, readOnly: false)
         }
         self.url = url
         self.isReadOnly = readOnly
@@ -190,6 +191,23 @@ public final class SQLiteDatabase: @unchecked Sendable {
         if readOnly {
             _ = sqlite3_exec(db, "PRAGMA query_only = ON", nil, nil, nil)
         }
+    }
+
+    private static func open(_ url: URL, readOnly: Bool) throws -> OpaquePointer {
+        var db: OpaquePointer?
+        let flags = (readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE) | SQLITE_OPEN_FULLMUTEX
+        let rc = sqlite3_open_v2(url.path, &db, flags, nil)
+        guard rc == SQLITE_OK, let db else {
+            let message = db.map { String(cString: sqlite3_errmsg($0)) } ?? "error \(rc)"
+            sqlite3_close_v2(db)
+            throw SQLiteError.open(message)
+        }
+        return db
+    }
+
+    /// Reads the schema once and returns the primary result code.
+    private static func probe(_ db: OpaquePointer) -> Int32 {
+        sqlite3_exec(db, "SELECT count(*) FROM sqlite_master", nil, nil, nil) & 0xFF
     }
 
     deinit {
@@ -442,6 +460,10 @@ public final class SQLiteDatabase: @unchecked Sendable {
                 try? fm.removeItem(at: destination)
                 throw (rc & 0xFF) == SQLITE_BUSY || (rc & 0xFF) == SQLITE_LOCKED ? SQLiteError.busy : Self.error(dest, rc)
             }
+            // The copy inherits WAL mode from the source. Switch it to a plain
+            // rollback journal so the backup stays one self-contained file
+            // that opens read-only.
+            _ = sqlite3_exec(dest, "PRAGMA journal_mode=DELETE", nil, nil, nil)
         }
     }
 
