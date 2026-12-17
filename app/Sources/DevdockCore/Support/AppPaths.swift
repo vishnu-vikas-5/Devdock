@@ -5,6 +5,7 @@ import Foundation
 ///     ~/Library/Application Support/Devdock/
 ///         settings.json   non-secret preferences and port names (plain JSON)
 ///         vault.json      vault projects; every value is AES-GCM encrypted
+///         Backups/        copies of databases made before the Databases tab edits them
 ///
 /// The vault's encryption key is not here: it lives in the macOS Keychain.
 public struct AppPaths: Sendable {
@@ -24,6 +25,7 @@ public struct AppPaths: Sendable {
 
     public var settingsFile: URL { directory.appendingPathComponent("settings.json") }
     public var vaultFile: URL { directory.appendingPathComponent("vault.json") }
+    public var backupsDirectory: URL { directory.appendingPathComponent("Backups", isDirectory: true) }
 
     /// Creates the directory with owner-only permissions (0700).
     public func ensureDirectory() throws {

@@ -13,22 +13,27 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// (http://api.localhost:8080).
     public var proxyPort: Int
     public var portNames: [PortName]
+    /// Extra folders the Databases tab searches for SQLite files, besides
+    /// Vault projects and the folders of running servers.
+    public var databaseFolders: [String]
 
     public static let `default` = AppSettings(launchAtLogin: false,
                                               refreshInterval: 2,
                                               proxyEnabled: true,
                                               proxyPort: 80,
-                                              portNames: [])
+                                              portNames: [],
+                                              databaseFolders: [])
 
     public static let refreshIntervalRange: ClosedRange<TimeInterval> = 1...30
 
     public init(launchAtLogin: Bool, refreshInterval: TimeInterval, proxyEnabled: Bool,
-                proxyPort: Int, portNames: [PortName]) {
+                proxyPort: Int, portNames: [PortName], databaseFolders: [String] = []) {
         self.launchAtLogin = launchAtLogin
         self.refreshInterval = refreshInterval
         self.proxyEnabled = proxyEnabled
         self.proxyPort = proxyPort
         self.portNames = portNames
+        self.databaseFolders = databaseFolders
     }
 
     // Tolerate files written by older versions with missing keys.
@@ -40,6 +45,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         proxyEnabled = try c.decodeIfPresent(Bool.self, forKey: .proxyEnabled) ?? d.proxyEnabled
         proxyPort = try c.decodeIfPresent(Int.self, forKey: .proxyPort) ?? d.proxyPort
         portNames = try c.decodeIfPresent([PortName].self, forKey: .portNames) ?? d.portNames
+        databaseFolders = try c.decodeIfPresent([String].self, forKey: .databaseFolders) ?? d.databaseFolders
         refreshInterval = min(max(refreshInterval, Self.refreshIntervalRange.lowerBound),
                               Self.refreshIntervalRange.upperBound)
         if !(1...65_535).contains(proxyPort) { proxyPort = d.proxyPort }
