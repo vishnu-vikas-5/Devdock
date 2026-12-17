@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Xcode / SwiftPM
+app/.build/
+app/.swiftpm/
+app/*.xcodeproj/
+app/DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Node / Vercel
+web/node_modules/
+web/.vercel/
+.vercel/
+
+# Never commit env files
+.env
+.env.*
+!.env.example
