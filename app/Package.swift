@@ -24,7 +24,8 @@ let package = Package(
     targets: [
         .target(
             name: "DevdockCore",
-            path: "Sources/DevdockCore"
+            path: "Sources/DevdockCore",
+            resources: [.copy("Resources/devdock-pre-commit.sh")]
         ),
         .target(
             name: "DevdockProxy",
