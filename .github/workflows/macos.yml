@@ -1,7 +1,8 @@
 name: macOS app
 
 # Builds Devdock.app on every change to app/ and on manual runs.
-# Pushing a tag like v0.1.0 also publishes a GitHub Release with the app attached.
+# Pushing a tag like v0.1.0, or publishing a release for one on github.com,
+# also attaches the app to that GitHub Release.
 on:
   push:
     branches: [main]
@@ -14,6 +15,9 @@ on:
   pull_request:
     paths:
       - 'app/**'
+  # Publishing a release on github.com with a new v* tag also works.
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -112,6 +116,11 @@ jobs:
           zip="${{ steps.package.outputs.zip }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$zip" "$zip.sha256" --clobber
+            # A release made on github.com with no description gets the
+            # standard install notes.
+            if [ -z "$(gh release view "$TAG" --json body --jq .body)" ]; then
+              gh release edit "$TAG" --notes-file ../.github/release-notes.md
+            fi
           else
             gh release create "$TAG" "$zip" "$zip.sha256" \
               --title "Devdock ${{ steps.version.outputs.version }}" \
