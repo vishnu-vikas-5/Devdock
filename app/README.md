@@ -40,7 +40,7 @@ git push origin v0.2.0
 
 Or, on github.com, open **Releases > Draft a new release**, type a new tag such as `v0.2.0`, leave the description empty and click **Publish release**.
 
-The workflow then creates or fills in the GitHub Release with `Devdock-<version>-macOS.zip` and its SHA-256 checksum attached, using `.github/release-notes.md` as the notes. The version in the app's About box comes from the tag.
+The workflow then creates or fills in the GitHub Release with `Devdock-<version>-macOS.zip`, its SHA-256 checksum and a copy named `Devdock-macOS.zip` attached (the website's Download button links to `releases/latest/download/Devdock-macOS.zip`, so it always gets the newest build), using `.github/release-notes.md` as the notes. The version in the app's About box comes from the tag.
 
 These builds are ad-hoc signed, not signed with a Developer ID or notarized, so macOS asks before the first launch (see the root README). To ship a notarized build instead, archive in Xcode with **Product > Archive**, then **Distribute App > Direct Distribution**, and attach that zip to the release.
 
