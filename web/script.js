@@ -16,6 +16,20 @@
     });
   }
 
+  // Menu bar clock: the visitor's own time, like the real menu bar.
+  var clock = document.querySelector("[data-clock]");
+  if (clock) {
+    var fmt;
+    try {
+      fmt = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+    } catch (e) { fmt = null; }
+    var tick = function () {
+      if (fmt) clock.textContent = fmt.format(new Date()).replace(",", "");
+    };
+    tick();
+    setInterval(tick, 15000);
+  }
+
   // Open an FAQ answer when a link points at it, such as #first-open.
   function openFromHash() {
     var target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
